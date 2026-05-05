@@ -1,32 +1,41 @@
-# Compiler
-CC = g++
+CXX      ?= g++
+CXXFLAGS ?= -std=c++20 -Wall -Wextra -g
+LDFLAGS  ?= -lncurses
 
-# Compiler flags
-CFLAGS = -std=c++20 -Wall -g
+# Homebrew ncurses on Apple Silicon
+ifneq ($(wildcard /opt/homebrew/opt/ncurses/include/.),)
+  CXXFLAGS += -I/opt/homebrew/opt/ncurses/include
+  LDFLAGS  := -L/opt/homebrew/opt/ncurses/lib $(LDFLAGS)
+endif
 
-# Linker flags for ncurses
-LDFLAGS = -lncurses
+SRC_DIR := src
+BUILD_DIR := build
+TARGET := $(BUILD_DIR)/breakout
 
-# Source files
-SRCS = Engine.cc Display.cc Character.cc SingleCharacter.cc RectangleCharacter.cc BitMapCharacter.cc StraightLine.cc UserInputMovement.cc HideMovement.cc UnhideMovement.cc Relationship.cc PassThrough.cc BounceOff.cc Battle.cc main.cc
+SRCS := $(wildcard $(SRC_DIR)/*.cc)
+OBJS := $(patsubst $(SRC_DIR)/%.cc,$(BUILD_DIR)/%.o,$(SRCS))
+DEPS := $(OBJS:.o=.d)
 
-# Object files
-OBJS = $(SRCS:.cc=.o)
+.PHONY: all run snapshot clean
 
-# Header files
-HDRS = $(wildcard *.h)
+all: $(TARGET)
 
-# Executable
-TARGET = myprogram
+$(TARGET): $(OBJS) | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) -o $@ $(OBJS) $(LDFLAGS)
 
-# Compilation rule
-$(TARGET): $(OBJS)
-	$(CC) $(CFLAGS) -o $(TARGET) $(OBJS) $(LDFLAGS)
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.cc | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
 
-# Rule for .cc to .o
-%.o: %.cc $(HDRS)
-	$(CC) $(CFLAGS) -c $< -o $@
+$(BUILD_DIR):
+	@mkdir -p $@
 
-# Clean rule
+run: $(TARGET)
+	./$(TARGET)
+
+snapshot: $(TARGET)
+	./$(TARGET) --snapshot 12
+
 clean:
-	rm -f $(OBJS) $(TARGET)
+	rm -rf $(BUILD_DIR)
+
+-include $(DEPS)

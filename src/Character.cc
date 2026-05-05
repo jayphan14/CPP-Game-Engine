@@ -55,12 +55,12 @@ void Character::setZ(int newZ)
 
 void Character::setStageX(int stageX)
 {
-    stageX = stageX;
+    this->stageX = stageX;
 }
 
 void Character::setStageY(int stageY)
 {
-    stageY = stageY;
+    this->stageY = stageY;
 }
 
 void Character::setHealth(int newHealth)
