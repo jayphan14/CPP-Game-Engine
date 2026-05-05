@@ -1,6 +1,6 @@
 # C++ Game Engine
 
-A small, header-light 2D game engine for terminals built on `ncurses`. It exposes a tiny set of building blocks — **Characters**, **Movements**, and **Relationships** — that client code composes into a game. The included game is a Breakout-style demo (`src/main.cc`) that exercises every part of the engine.
+A small, header-light 2D game engine for terminals built on `ncurses`. It exposes a tiny set of building blocks — **Characters**, **Movements**, and **Relationships** that client code composes into a game. The included game is a Breakout-style demo (`src/main.cc`) that exercises every part of the engine.
 
 ![Breakout demo](docs/screenshot.png)
 
