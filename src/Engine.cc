@@ -9,13 +9,36 @@
 
 using namespace std;
 
-Engine::Engine(int gameWidth, int gameHeight) : gameWidth{gameWidth}, gameHeight{gameHeight}
+Engine::Engine(int gameWidth, int gameHeight, bool headless)
+    : headless{headless}, gameWidth{gameWidth}, gameHeight{gameHeight}
 {
-    display = std::make_unique<Display>(gameWidth, gameHeight);
+    if (!headless)
+    {
+        display = std::make_unique<Display>(gameWidth, gameHeight);
+    }
     this->gameGrid = std::vector<std::vector<std::pair<int, char>>>(gameHeight, std::vector<std::pair<int, char>>(gameWidth, std::make_pair(0, ' ')));
 }
+
+void Engine::stepSimulation(int tick, int userInput)
+{
+    moveCharacters(tick, userInput);
+
+    for (auto rela : relationships)
+    {
+        rela.get()->handleCollision();
+    }
+
+    for (auto &c : characters)
+    {
+        c->updateStagingPosition();
+    }
+}
+
 void Engine::play()
 {
+    if (headless)
+        return;
+
     display->initialize();
     bool gameOver = false;
     int tick = 0;
@@ -28,27 +51,23 @@ void Engine::play()
         }
         int userInput = display->getUserInput();
 
-        // Move all the characters
-        moveCharacters(tick, userInput);
-
-        // Detect and handle collisions:
-        for (auto rela : relationships)
-        {
-            rela.get()->handleCollision();
-        }
-
-        for (auto &c : characters)
-        {
-            c->updateStagingPosition();
-        }
+        stepSimulation(tick, userInput);
 
         auto newGrid = createTopDownView();
         display->setGrid(newGrid);
         display->updateDisplay();
         display->refresh();
         std::this_thread::sleep_for(std::chrono::milliseconds(50));
-        // gameOver = true;
     };
+}
+
+vector<vector<char>> Engine::runForTicks(int ticks)
+{
+    for (int tick = 1; tick <= ticks; ++tick)
+    {
+        stepSimulation(tick, -1);
+    }
+    return createTopDownView();
 }
 
 void Engine::addCharacter(shared_ptr<Character> newCharacter)
